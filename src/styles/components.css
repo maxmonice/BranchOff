@@ -106,7 +106,7 @@
 .msg__body { min-width: 0; max-width: 88%; }
 .msg--user .msg__body { padding: 8px 14px; border-radius: 18px; background: var(--user); border: 1px solid var(--stroke); }
 .msg__role { display: block; margin-bottom: 1px; font-size: 11px; color: var(--ink-3); }
-.msg p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.msg--user p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .msg[data-selected='true'] .msg__body { outline: 1.5px solid var(--ink); outline-offset: 3px; border-radius: 14px; }
 .msg--user[data-selected='true'] .msg__body { border-radius: 18px; }
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } }

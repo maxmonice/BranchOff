@@ -14,9 +14,17 @@ interface Props {
   onCancel: () => void;
 }
 
+/** A selection becomes the starting title: one line, cut at a word boundary. */
+const titleOf = (text: string) => {
+  const t = text.replace(/\s+/g, ' ').trim();
+  if (t.length <= 60) return t;
+  const cut = t.slice(0, 60);
+  return (cut.includes(' ') ? cut.slice(0, cut.lastIndexOf(' ')) : cut).trim() + '…';
+};
+
 export function NewBranchForm({ parentName, initialContext = '', captured = [], defaultChat = true, onCreate, onCancel }: Props) {
-  const [name, setName] = useState('');
-  const [context, setContext] = useState(initialContext);
+  const [name, setName] = useState(() => titleOf(initialContext).slice(0, MAX_NAME_LENGTH));
+  const context = initialContext;
   const [chat, setChat] = useState(defaultChat);
   const [message, setMessage] = useState('');
   const [description, setDescription] = useState('');
@@ -36,10 +44,6 @@ export function NewBranchForm({ parentName, initialContext = '', captured = [], 
       <label>
         Description <small>(optional)</small>
         <input value={description} maxLength={300} onChange={(e) => setDescription(e.target.value)} placeholder="e.g. Understanding the use of arrays in this problem" />
-      </label>
-      <label>
-        Selected text <small>(optional)</small>
-        <textarea value={context} onChange={(e) => setContext(e.target.value)} placeholder="Text to explore in this branch" />
       </label>
       <label className="check">
         <input type="checkbox" checked={chat} onChange={(e) => setChat(e.target.checked)} />

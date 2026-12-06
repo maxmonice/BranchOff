@@ -71,3 +71,11 @@
 .side-account { border-radius: var(--r-md); }
 :root[data-theme='mono'] .row[aria-current='true'] { box-shadow: inset 2px 0 0 #fff; }
 :root[data-theme='mono'] .glass, :root[data-theme='mono'] .sidebar { backdrop-filter: none; }
+
+/* Rails only join nested branches; top-level branches are independent, so no stray line beside a single branch. */
+.tree--root > li::before, .tree--root > li::after { display: none; }
+.tree ul { margin-left: 0; }
+.tree ul .row { padding-left: 34px; }
+.tree ul .node { left: 14px; }
+.tree ul li::before, .tree ul li::after { left: 6px; }
+.tree ul li::after { width: 8px; }

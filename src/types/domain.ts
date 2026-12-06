@@ -12,6 +12,8 @@ export interface Message {
   createdAt: number;
   /** True when captured from the branch's ChatGPT side chat; absent for notes typed in BranchOff. */
   synced?: true;
+  /** Display-only Markdown of a captured assistant reply (headings, lists, code, tables). `text` stays the plain text used for matching. */
+  md?: string;
   /** What the panel shows instead of `text` (the first message hides the context BranchOff adds). `text` is what ChatGPT received. */
   shown?: string;
   /**

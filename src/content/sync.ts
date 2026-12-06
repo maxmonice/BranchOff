@@ -1,3 +1,4 @@
+import { toMarkdown } from './markdown';
 import type { SnapMsg } from '../services/chat';
 import { conversationUrlOf } from '../utils/url';
 import type {
@@ -19,7 +20,7 @@ import { findComposer, findMessages, isGenerating } from './selectors';
 const SETTLE_MS = 1500; // wait for streaming replies to stop changing
 const STARTUP_GRACE_MS = 8000; // don't call an empty page "broken" while it is still loading
 const PREVIEW_MS = 600; // throttle for the streaming indicator
-const PREVIEW_CHARS = 500;
+const PREVIEW_CHARS = 4000;
 const LOGIN_AFTER_MS = 12_000; // no message box by then: probably a login/verification page
 
 let binding: Binding | null = null;
@@ -63,7 +64,13 @@ const send = async <T extends Reply>(msg: object): Promise<T | undefined> => {
 /** Messages currently on the page. Strict: never guesses roles. */
 function readPage(): SnapMsg[] {
   return findMessages(document, { guessRoles: false })
-    .map((m) => ({ role: m.role, text: ((m.el as HTMLElement).innerText ?? m.el.textContent ?? '').trim() }))
+    .map((m) => {
+      const text = ((m.el as HTMLElement).innerText ?? m.el.textContent ?? '').trim();
+      // Display-only Markdown; a failure here must never stop a capture.
+      let md: string | undefined;
+      if (m.role === 'assistant') { try { md = toMarkdown(m.el) || undefined; } catch { /* plain text is still stored */ } }
+      return { role: m.role, text, ...(md ? { md } : {}) };
+    })
     .filter((m) => m.text);
 }
 
@@ -110,13 +117,19 @@ function schedule(delay = SETTLE_MS) {
   timer = window.setTimeout(() => void capture(), delay);
 }
 
+/** The reply being written, as Markdown when possible. Long replies keep their tail, cut at a paragraph break so no block starts mid-way. */
 const lastAssistantText = () => {
   const a = readPage().filter((m) => m.role === 'assistant');
-  return a[a.length - 1]?.text ?? '';
+  const last = a[a.length - 1];
+  const t = last?.md ?? last?.text ?? '';
+  if (t.length <= PREVIEW_CHARS) return t;
+  const tail = t.slice(-PREVIEW_CHARS);
+  const cut = tail.indexOf('\n\n');
+  return cut >= 0 ? tail.slice(cut + 2) : tail;
 };
 
 function pushStatus(extra: Partial<StatusRequest> = {}) {
-  const preview = generating ? lastAssistantText().slice(-PREVIEW_CHARS) : undefined;
+  const preview = generating ? lastAssistantText() : undefined;
   lastPreview = preview ?? '';
   lastPreviewAt = Date.now();
   void send({ type: 'branchoff/status', generating, preview, ...extra } satisfies StatusRequest);
@@ -135,7 +148,7 @@ function onMutation() {
     pushStatus();
     // Reply finished: capture right away (DOM callback, not a timer, so it works in a background tab).
     if (!now) { clearTimeout(timer); void capture(true); return; }
-  } else if (generating && Date.now() - lastPreviewAt > PREVIEW_MS && lastAssistantText().slice(-PREVIEW_CHARS) !== lastPreview) {
+  } else if (generating && Date.now() - lastPreviewAt > PREVIEW_MS && lastAssistantText() !== lastPreview) {
     pushStatus();
   }
   // While generating nothing is stored; the finished reply is captured when generation ends.

@@ -83,7 +83,7 @@ export async function onStatus(tabId: number, req: StatusRequest): Promise<Reply
   await updateState((s) =>
     patchChat(s, binding.branchId, {
       generating: req.generating,
-      preview: req.generating ? req.preview : undefined,
+      preview: req.generating ? req.preview?.slice(-8000) : undefined,
       ...(req.needsUser === undefined ? {} : { needsUser: req.needsUser }),
     }),
   );

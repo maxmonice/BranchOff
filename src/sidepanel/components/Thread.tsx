@@ -3,6 +3,7 @@ import { deliveryOf } from '../../services/chat';
 import type { Branch } from '../../types/domain';
 import { EmptyState } from './EmptyState';
 import { Icon } from './Icon';
+import { Markdown } from '../markdown/Markdown';
 
 interface Props {
   branch: Branch;
@@ -57,7 +58,9 @@ export function Thread({ branch, selected, onToggle, onToggleAll, top, onRetry }
                   {m.role === 'user' ? 'You' : 'Assistant'}
                   {branch.chat && <> · {m.synced || m.delivery ? 'ChatGPT' : 'note'}</>}
                 </span>
-                <p>{m.shown ?? m.text}</p>
+                {m.role === 'assistant'
+                  ? <Markdown text={m.md ?? m.text} />
+                  : <p>{m.shown ?? m.text}</p>}
                 {(() => {
                   const d = deliveryOf(m, now);
                   if (d === 'sending') return <span className="msg__state" role="status">Sending…</span>;
@@ -79,9 +82,11 @@ export function Thread({ branch, selected, onToggle, onToggleAll, top, onRetry }
       )}
 
       {branch.chat?.generating && (
-        <div className="generating" role="status" aria-live="polite">
-          <span className="chip" data-sync="syncing">ChatGPT is replying…</span>
-          {branch.chat.preview && <p>{branch.chat.preview}</p>}
+        <div className="msg msg--assistant msg--live" role="status" aria-live="polite">
+          <div className="msg__body">
+            <span className="msg__role thinking"><span className="dots" aria-hidden="true"><i /><i /><i /></span> ChatGPT is replying</span>
+            {branch.chat.preview && <Markdown text={branch.chat.preview} streaming />}
+          </div>
         </div>
       )}
     </div>

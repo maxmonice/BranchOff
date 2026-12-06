@@ -150,3 +150,21 @@ describe('composeSeed', () => {
     expect(t).not.toContain('Recent messages');
   });
 });
+
+describe('display markdown on captured replies', () => {
+  const msg = (over: object) => ({ id: 'a', role: 'assistant' as const, text: 'Hello world', createdAt: 1, synced: true as const, ...over });
+  it('new replies keep md; matching still uses plain text; md is backfilled on an old message', () => {
+    const created = mergeSnapshot([], [{ role: 'assistant', text: 'Hello world', md: '**Hello** world' }], 1, () => 'n');
+    expect(created.messages[0]).toMatchObject({ text: 'Hello world', md: '**Hello** world' });
+    const backfilled = mergeSnapshot([msg({})], [{ role: 'assistant', text: 'Hello world', md: '**Hello** world' }], 2, () => 'x');
+    expect(backfilled.messages).toHaveLength(1);
+    expect(backfilled.messages[0]!.md).toBe('**Hello** world');
+    expect(backfilled.updated).toBe(1);
+  });
+  it('an unchanged snapshot reports no update; sanitizing drops md on user messages and keeps it bounded', () => {
+    const same = mergeSnapshot([msg({ md: 'x' })], [{ role: 'assistant', text: 'Hello world', md: 'x' }], 2, () => 'x');
+    expect(same.updated).toBe(0);
+    const clean = sanitizeSnapshot([{ role: 'user', text: 'hi', md: '# no' }, { role: 'assistant', text: 'yo', md: '  # yes ' }]);
+    expect(clean).toEqual([{ role: 'user', text: 'hi' }, { role: 'assistant', text: 'yo', md: '# yes' }]);
+  });
+});

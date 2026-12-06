@@ -9,7 +9,11 @@ import { MESSAGE_MARKER, composeContext, composeSeed } from './seed';
 export interface SnapMsg {
   role: Role;
   text: string;
+  /** Markdown rendering of the message, display only; matching always uses `text`. */
+  md?: string;
 }
+
+export const MAX_MD = 60_000;
 
 export const MAX_SNAPSHOT_MESSAGES = 500;
 export const MAX_SNAPSHOT_TEXT = 40_000;
@@ -45,7 +49,8 @@ export function sanitizeSnapshot(raw: unknown): SnapMsg[] | null {
     const role = (m as SnapMsg | null)?.role;
     const text = (m as SnapMsg | null)?.text;
     if ((role !== 'user' && role !== 'assistant') || typeof text !== 'string' || !text.trim()) return [];
-    return [{ role, text: text.trim().slice(0, MAX_SNAPSHOT_TEXT) }];
+    const md = (m as SnapMsg).md;
+    return [{ role, text: text.trim().slice(0, MAX_SNAPSHOT_TEXT), ...(role === 'assistant' && typeof md === 'string' && md.trim() ? { md: md.trim().slice(0, MAX_MD) } : {}) }];
   });
 }
 
@@ -70,11 +75,12 @@ export function mergeSnapshot(
   const used = new Set<number>();
   const matchIdx: number[] = [];
   const grown = new Map<number, string>(); // stored index -> new text
+  const mdOf = new Map<number, string>(); // stored index -> new display markdown
 
   snap.forEach((s, i) => {
     const key = norm(s.text);
     const hit = messages.findIndex((m, k) => m.synced && !used.has(k) && m.role === s.role && norm(m.text) === key);
-    if (hit >= 0) { used.add(hit); matchIdx[i] = hit; return; }
+    if (hit >= 0) { used.add(hit); matchIdx[i] = hit; if (s.md && messages[hit]!.md !== s.md) mdOf.set(hit, s.md); return; }
     matchIdx[i] = -1;
   });
 
@@ -87,6 +93,7 @@ export function mergeSnapshot(
       used.add(lastAssistant);
       matchIdx[i] = lastAssistant;
       grown.set(lastAssistant, s.text);
+      if (s.md) mdOf.set(lastAssistant, s.md);
     }
   });
 
@@ -116,7 +123,7 @@ export function mergeSnapshot(
     }
     const list = after.get(k) ?? [];
     const shown = s.role === 'user' ? visibleOf(s.text, hidden) : undefined;
-    list.push({ id: newId(), role: s.role, text: s.text, createdAt: now, synced: true, ...(shown ? { shown } : {}) });
+    list.push({ id: newId(), role: s.role, text: s.text, createdAt: now, synced: true, ...(s.md ? { md: s.md } : {}), ...(shown ? { shown } : {}) });
     after.set(k, list);
     added++;
   });
@@ -125,10 +132,11 @@ export function mergeSnapshot(
   messages.forEach((m, k) => {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { delivery: _d, error: _e, ...rest } = m;
-    out.push(adopted.has(k) ? { ...rest, synced: true } : grown.has(k) ? { ...m, text: grown.get(k)! } : m);
+    const base = adopted.has(k) ? { ...rest, synced: true as const } : grown.has(k) ? { ...m, text: grown.get(k)! } : m;
+    out.push(mdOf.has(k) ? { ...base, md: mdOf.get(k)! } : base);
     out.push(...(after.get(k) ?? []));
   });
-  return { messages: out, added, updated: grown.size + adopted.size };
+  return { messages: out, added, updated: new Set([...grown.keys(), ...adopted, ...mdOf.keys()]).size };
 }
 
 export function branchByChatUrl(state: StoredState, url: string): Branch | undefined {

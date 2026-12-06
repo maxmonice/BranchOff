@@ -60,8 +60,8 @@ export function BranchHeader(p: Props) {
             <h2 title={branch.name}>{branch.name}</h2>
             <div className="bar__sub">
               <span className="from"><Icon name="branch" /> from <b>{p.parentName}</b></span>
-              <span className="chip" data-status={branch.status}>{STATUS[branch.status]}</span>
-              {branch.chat && <SyncChip state={branch.chat.state} />}
+              {branch.status !== 'active' && <span className="chip" data-status={branch.status}>{STATUS[branch.status]}</span>}
+              {branch.chat && branch.chat.state !== 'synced' && <SyncChip state={branch.chat.state} />}
             </div>
           </>
         )}
