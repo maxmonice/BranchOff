@@ -13,8 +13,7 @@ import { Thread } from './Thread';
 interface Props {
   branch: Branch;
   state: StoredState;
-  canInsert: boolean;
-  onInsert: (text: string) => Promise<string | null>;
+  onDeliver: (text: string, send: boolean) => Promise<string | null>;
   onMenu: () => void;
   onRename: (name: string) => void;
   onToggleArchive: () => void;
@@ -25,7 +24,6 @@ interface Props {
   onRemoveLocally: () => Promise<string | null>;
   onCancelDelete: () => Promise<string | null>;
   onShowTabFor: (branchId: string) => Promise<string | null>;
-  onMerged: () => void;
   canLinkHere: boolean;
   onOpenChat: (starter?: string) => Promise<string | null>;
   onSend: (text: string) => Promise<string | null>;
@@ -188,12 +186,7 @@ export function BranchView(p: Props) {
         open={merging}
         branch={branch}
         messages={toMerge}
-        canInsert={p.canInsert}
-        onInsert={async (text) => {
-          const err = await p.onInsert(text);
-          if (!err) p.onMerged();
-          return err;
-        }}
+        onDeliver={p.onDeliver}
         onClose={() => setMerging(false)}
       />
       <ConfirmDialog

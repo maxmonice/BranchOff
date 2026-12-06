@@ -9,7 +9,7 @@ A branch can run as a **real ChatGPT conversation in a background tab** (no API 
 1. **Create and send.** In the new-branch form you see the exact starter message. Pressing *Create and send* opens an inactive chatgpt.com tab (it does not take focus) and sends that message through ChatGPT's own message box. Nothing is sent without that confirmation.
 2. **Chat from BranchOff.** The composer's *ChatGPT* mode sends your message to that branch's own tab only. Your message is saved locally first and shows *Sending…*, then it is confirmed once the page really shows it. The reply streams as a live indicator and is stored only after ChatGPT finishes it.
 3. **No duplicates.** Messages are matched by role and text, so reloads, retries and re-syncs never add a message twice (`src/services/chat.ts`).
-4. **Merging** inserts selected messages into the original conversation's message box. It is never submitted for you.
+4. **Merging** builds a reviewable message (branch link, original question, answer and context) for the original conversation. It is submitted only when you press *Send to ChatGPT*; *Insert only* leaves it in the message box.
 
 Per branch, BranchOff remembers the conversation URL and id (in `chrome.storage.local`). Tab ids are only a cache: after a browser restart or a closed tab it reopens the stored URL in the background when you send or press *Reconnect*.
 

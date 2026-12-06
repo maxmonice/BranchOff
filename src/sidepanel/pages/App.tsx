@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { addMessage, buildTree, createBranch, renameBranch, setStatus } from '../../services/branches';
 import { branchByChatUrl } from '../../services/chat';
-import { insertIntoChat } from '../../services/composerBridge';
+import { deliverToChat } from '../../services/composerBridge';
 import { ask } from '../../services/background';
 import { composeSeed } from '../../services/seed';
 import { BranchView } from '../components/BranchView';
@@ -49,6 +49,15 @@ export function App() {
     setDrawer(false);
   };
   const leaveSettings = () => go(returnTo.kind === 'detail' && !state?.branches[returnTo.id] ? { kind: 'home' } : returnTo);
+
+  // A branch link (chrome-extension://<id>/sidepanel.html#branch=<id>, as written in merge messages) opens that branch.
+  const linked = useRef(false);
+  useEffect(() => {
+    const id = /^#branch=([\w-]+)$/.exec(location.hash)?.[1];
+    if (!state || linked.current || !id) return;
+    linked.current = true;
+    if (state.branches[id]) go({ kind: 'detail', id });
+  }, [state]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // A selection sent from ChatGPT opens the new-branch form.
   useEffect(() => {
@@ -165,14 +174,12 @@ export function App() {
           <BranchView
             branch={open}
             state={state}
-            canInsert={conversation === open.conversationUrl}
-            onInsert={(text) => insertIntoChat(text, open.conversationUrl)}
+            onDeliver={(text, send) => deliverToChat(text, open.conversationUrl, send)}
             onMenu={() => setDrawer(true)}
             onRename={(name) => void mutate((s) => renameBranch(s, open.id, name, Date.now()))}
             onToggleArchive={() => void mutate((s) => setStatus(s, open.id, open.status === 'archived' ? 'active' : 'archived', Date.now()))}
             onAddMessage={(role, text) => void mutate((s) => addMessage(s, open.id, { id: crypto.randomUUID(), role, text }, Date.now()))}
             onBranchFrom={() => go({ kind: 'new', parentId: open.id })}
-            onMerged={() => void mutate((s) => setStatus(s, open.id, 'merged', Date.now()))}
             canLinkHere={conversation !== null && conversation !== open.conversationUrl}
             onOpenChat={(message) => act({ type: 'branchoff/open-chat', branchId: open.id, message })}
             onSend={(text) => act({ type: 'branchoff/send', branchId: open.id, text })}

@@ -21,10 +21,14 @@ export interface OpenBranchRequest {
   draft: BranchDraft;
 }
 
-/** Side panel -> content script. Inserts text into the composer; never submits. */
+/**
+ * Side panel -> content script. Inserts text into the composer. It only submits when `send` is set, which the
+ * side panel does after the person has reviewed the message and pressed "Send to ChatGPT".
+ */
 export interface InsertRequest {
   type: 'branchoff/insert';
   text: string;
+  send?: boolean;
 }
 
 export interface Reply {

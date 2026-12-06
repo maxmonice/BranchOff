@@ -32,7 +32,7 @@ Everything in this list is implemented in the code. Items marked *not verified* 
 - **Nested branches**: branch from a branch ("Branch from here").
 - Branches show as a Git-style graph with status markers: active, merged, archived.
 - Rename, archive and restore branches. Each branch records where it started.
-- **Merge**: pick messages from a branch and insert them into the original conversation's message box. BranchOff never submits the message for you.
+- **Merge to chat**: pick messages (or the whole branch) and recreate the question and answer in the original conversation. You review an editable message that starts with a link to the branch, then press **Send to ChatGPT** (or **Insert only** to send it yourself). ChatGPT cannot open BranchOff links, so the question, answer and needed context are written into the message. Nothing is sent without that button press.
 
 **ChatGPT side chats** (optional per branch)
 - A branch can run as a real ChatGPT conversation in a background tab, using your own ChatGPT login and ChatGPT's own page. No API key and no undocumented endpoints are used. Messages typed in BranchOff are confirmed against the page before they count as sent, and replies are captured once ChatGPT finishes them.
@@ -182,7 +182,7 @@ docs/                  design notes and images
 ```
 
 - **Branches** live in `chrome.storage.local` as the source of truth. All writes go through one function under a Web Lock, and the schema is versioned; data from a newer version is refused rather than overwritten.
-- **Side panel and ChatGPT.** The content script, which only runs on `https://chatgpt.com/*`, reads selections and the page, and talks to the service worker by messages. The side panel never touches the ChatGPT page directly. Inserting text (merge) goes through the content script and only fills the message box.
+- **Side panel and ChatGPT.** The content script, which only runs on `https://chatgpt.com/*`, reads selections and the page, and talks to the service worker by messages. The side panel never touches the ChatGPT page directly. Inserting text (merge) goes through the content script and fills (or, after you press Send to ChatGPT, submits) the message box of the original conversation only.
 - **Authentication.** `signInWithOAuth` produces the provider URL with a PKCE challenge, `chrome.identity.launchWebAuthFlow` runs the provider flow, and the returned code is exchanged for a session. The session is kept in `chrome.storage.local`, not page storage.
 - **Database.** `profiles`, `branches` and `messages` exist with RLS. At present the client reads and writes only the profile (display name) and calls `delete_my_account()`; branch and message tables are in place for the planned sync.
 
@@ -195,7 +195,7 @@ More design detail: [docs/ACCOUNTS-ARCHITECTURE.md](docs/ACCOUNTS-ARCHITECTURE.m
 - **Sync preference.** Settings, Privacy lets you choose This device only (default), Branches only, or Branches and messages. It is stored on the device and records your consent for the future sync feature.
 - **Credentials.** Only the project URL and the public anon key are in the build. Service-role keys and OAuth client secrets are never used by the extension and must stay in the Supabase dashboard.
 - **Row level security.** Every table enables RLS with `user_id = auth.uid()` policies, and `user_id` defaults from the database session, so a client cannot write rows as someone else.
-- **ChatGPT.** BranchOff uses your existing ChatGPT login through ChatGPT's own page, never sees your password, and does not call private ChatGPT APIs. It never auto-submits into your original conversation.
+- **ChatGPT.** BranchOff uses your existing ChatGPT login through ChatGPT's own page, never sees your password, and does not call private ChatGPT APIs. It only submits into your original conversation when you press Send to ChatGPT in the merge dialog.
 
 ## Roadmap
 
