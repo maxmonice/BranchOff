@@ -33,7 +33,7 @@ export function Sidebar({ tree, selectedId, inConversation, onNew, onOpen, onClo
         </button>
       </div>
 
-      <div className="sidebar__scroll">
+      <div className="sidebar__scroll liquid">
         <p className="side-label">Conversation</p>
         <div className="mainref">
           <Icon name="main" />

@@ -1,5 +1,5 @@
 import type { Density, Settings, ThemePref } from '../../settings/store';
-import { Section, Toggle } from '../components/ui';
+import { Section, Segmented, Toggle } from '../components/ui';
 
 interface Props { settings: Settings; update: (p: Partial<Settings>) => void }
 
@@ -13,26 +13,22 @@ const THEMES: { id: ThemePref; label: string; hint: string }[] = [
 export function AppearanceTab({ settings, update }: Props) {
   return (
     <div className="stack">
-      <Section title="Theme" hint="Applies instantly everywhere, including the ChatGPT pill colours it can reach, and is remembered.">
-        <div className="themes" role="radiogroup" aria-label="Theme">
-          {THEMES.map((t) => (
-            <button key={t.id} role="radio" aria-checked={settings.theme === t.id} className="theme" onClick={() => update({ theme: t.id })}>
-              <span className="swatch" data-t={t.id} aria-hidden="true"><i /><i /><i /></span>
-              <strong>{t.label}</strong>
-              <small>{t.hint}</small>
-            </button>
-          ))}
-        </div>
+      <Section title="Theme" hint="Applies instantly and is remembered on this device.">
+        <Segmented
+          variant="cards"
+          label="Theme"
+          value={settings.theme}
+          onChange={(theme) => update({ theme })}
+          options={THEMES.map((t) => ({ id: t.id, label: t.label, hint: t.hint, preview: <span className="swatch" data-t={t.id} aria-hidden="true"><i /><i /><i /></span> }))}
+        />
       </Section>
       <Section title="Interface">
-        <div className="seg seg--stack" role="radiogroup" aria-label="Density">
-          {(['comfortable', 'compact'] as Density[]).map((d) => (
-            <button key={d} role="radio" aria-checked={settings.density === d} onClick={() => update({ density: d })}>
-              <strong>{d === 'comfortable' ? 'Comfortable' : 'Compact'}</strong>
-              <small>{d === 'comfortable' ? 'More breathing room.' : 'Tighter spacing, more on screen.'}</small>
-            </button>
-          ))}
-        </div>
+        <Segmented
+          label="Density"
+          value={settings.density}
+          onChange={(density) => update({ density })}
+          options={[{ id: 'comfortable', label: 'Comfortable' }, { id: 'compact', label: 'Compact' }] as { id: Density; label: string }[]}
+        />
         <Toggle checked={settings.reduceMotion} onChange={(v) => update({ reduceMotion: v })} label="Reduce motion" hint="Turns off transitions and animations (also follows your system setting)." />
       </Section>
     </div>

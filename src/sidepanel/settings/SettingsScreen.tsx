@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { AuthState } from '../../auth/useAuth';
 import type { StoredState } from '../../storage/schema';
 import { type TabDef, ScreenHeader, Tabs } from '../components/ui';
@@ -31,11 +31,26 @@ export function SettingsScreen({ tab, onTab, auth, state, onBack, onMenu }: Prop
   const [, force] = useState(0); // re-render after sign-out so the gate shows the sign-in form
   const done = () => force((n) => n + 1);
 
+  // The header and tabs float over the scroller as frosted glass; keep the scroller's padding in step with their height.
+  const stage = useRef<HTMLDivElement>(null);
+  const top = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const st = stage.current, t = top.current;
+    if (!st || !t) return;
+    const sync = () => st.style.setProperty('--top-h', `${t.offsetHeight}px`);
+    const ro = new ResizeObserver(sync);
+    ro.observe(t);
+    sync();
+    return () => ro.disconnect();
+  }, []);
+
   return (
-    <>
-      <ScreenHeader title="Settings" sub={auth.account ? auth.account.email : 'This device only'} onBack={onBack} onMenu={onMenu} />
-      <Tabs tabs={TABS} value={tab} onChange={onTab} label="Settings sections" />
-      <div className="scroll" role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} key={tab}>
+    <div className="stage" ref={stage} style={{ '--dock-h': '0px' } as CSSProperties}>
+      <div className="stage__top stage__top--stack" ref={top}>
+        <ScreenHeader title="Settings" sub={auth.account ? auth.account.email : 'This device only'} onBack={onBack} onMenu={onMenu} />
+        <Tabs tabs={TABS} value={tab} onChange={onTab} label="Settings sections" />
+      </div>
+      <div className="scroll liquid liquid--end" role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} key={tab}>
         <div className="column column--narrow page">
           {tab === 'profile' && <AccountGate auth={auth} onDone={done}>{(a) => <ProfileTab account={a} />}</AccountGate>}
           {tab === 'account' && <AccountGate auth={auth} onDone={done}>{(a) => <AccountTab account={a} onSignedOut={onBack} />}</AccountGate>}
@@ -44,6 +59,6 @@ export function SettingsScreen({ tab, onTab, auth, state, onBack, onMenu }: Prop
           {tab === 'privacy' && <PrivacyTab account={auth.status === 'signedIn' ? auth.account : null} state={state} />}
         </div>
       </div>
-    </>
+    </div>
   );
 }

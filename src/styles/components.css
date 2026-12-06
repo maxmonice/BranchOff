@@ -137,9 +137,6 @@
 .send:disabled { opacity: 0.3; cursor: not-allowed; }
 .send .icon { width: 17px; height: 17px; stroke-width: 2.2; }
 
-.seg { display: inline-flex; padding: 2px; gap: 2px; border-radius: 999px; background: var(--raised); border: 1px solid var(--stroke); }
-.seg button { border: 0; padding: 2px 11px; border-radius: 999px; background: transparent; color: var(--ink-2); font-size: 12px; transition: background 0.15s, color 0.15s; }
-.seg button[aria-checked='true'] { background: var(--active); color: var(--ink); }
 
 /* ---------- forms and dialogs ---------- */
 input, textarea {
@@ -247,10 +244,6 @@ dialog.modal::backdrop { background: rgb(0 0 0 / 0.45); -webkit-backdrop-filter:
 .avatar--initial { display: inline-grid; place-items: center; font-weight: 600; font-size: 18px; color: var(--ink); }
 .avatar--sm { width: 28px; height: 28px; font-size: 13px; flex: none; }
 .account .row { display: flex; gap: 8px; } .account .row input { flex: 1; min-width: 0; }
-.seg--stack { display: grid; gap: 6px; background: none; border: 0; padding: 0; }
-.seg--stack button { display: grid; gap: 2px; text-align: left; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--stroke); background: var(--raised); color: var(--ink); cursor: pointer; font: inherit; }
-.seg--stack button small { color: var(--ink-3); font-size: 12px; }
-.seg--stack button[aria-checked='true'] { border-color: var(--stroke-hi); background: var(--active); }
 .danger-zone { display: grid; gap: 6px; margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--stroke); } .danger-zone small { color: var(--ink-3); font-size: 12px; }
 .redirect-row { display: flex; gap: 8px; align-items: center; } .redirect-row .redirect { flex: 1; min-width: 0; }
 .redirect { display: block; padding: 8px 10px; border-radius: 10px; background: var(--raised); font-size: 12px; overflow-wrap: anywhere; user-select: all; }

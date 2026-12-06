@@ -9,7 +9,8 @@ import type { StoredState } from '../../storage/schema';
 import { AccountSetupNotice } from '../account/AccountPanel';
 import { AuthForms } from '../account/AuthForms';
 import { ConfirmDialog } from '../components/ConfirmDialog';
-import { Section, Skeleton } from '../components/ui';
+import { ProviderIcon } from '../components/ProviderIcon';
+import { Section, Segmented, Skeleton } from '../components/ui';
 
 const kb = (n: number) => (n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toFixed(1)} KB` : `${(n / 1048576).toFixed(1)} MB`);
 const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'Unknown');
@@ -105,7 +106,7 @@ export function AccountTab({ account, onSignedOut }: { account: AccountInfo; onS
       </Section>
       <Section title="Sign-in methods" hint="How you can sign in to this account.">
         <ul className="chips">
-          {methods.map((p) => <li key={p}>{providerLabel(p)}</li>)}
+          {methods.map((p) => <li key={p}><ProviderIcon id={p} size={16} />{providerLabel(p)}</li>)}
         </ul>
       </Section>
       <Feedback msg={msg} />
@@ -163,13 +164,13 @@ export function PrivacyTab({ account, state }: { account: AccountInfo | null; st
   return (
     <div className="stack">
       <Section title="What may leave this device" hint="Syncing itself is not switched on yet; this records your choice for when it is.">
-        <div className="seg seg--stack" role="radiogroup" aria-label="What to sync">
-          {(Object.keys(CONSENT_COPY) as SyncConsent[]).map((k) => (
-            <button key={k} role="radio" aria-checked={consent === k} onClick={() => { setConsent(k); void savePrefs({ sync: k }); }}>
-              <strong>{CONSENT_COPY[k].title}</strong><small>{CONSENT_COPY[k].body}</small>
-            </button>
-          ))}
-        </div>
+        <Segmented
+          variant="stack"
+          label="What to sync"
+          value={consent}
+          onChange={(k) => { setConsent(k); void savePrefs({ sync: k }); }}
+          options={(Object.keys(CONSENT_COPY) as SyncConsent[]).map((k) => ({ id: k, label: CONSENT_COPY[k].title, hint: CONSENT_COPY[k].body }))}
+        />
         <p className="note">BranchOff never uploads ChatGPT cookies, tokens or passwords, and never your open tabs.</p>
       </Section>
 

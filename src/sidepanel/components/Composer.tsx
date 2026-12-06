@@ -1,6 +1,7 @@
 import { useRef, useState, type KeyboardEvent } from 'react';
 import type { Role } from '../../types/domain';
 import { Icon } from './Icon';
+import { Segmented } from './ui';
 
 interface Props {
   onAdd: (role: Role, text: string) => void;
@@ -48,11 +49,7 @@ export function Composer({ onAdd, onSend, sendBlocked }: Props) {
         onKeyDown={onKey}
       />
       <div className="composer__row">
-        <div className="seg" role="radiogroup" aria-label="Where this goes">
-          {modes.map(([k, label]) => (
-            <button key={k} type="button" role="radio" aria-checked={m === k} onClick={() => setMode(k)}>{label}</button>
-          ))}
-        </div>
+        <Segmented options={modes.map(([id, label]) => ({ id, label }))} value={m} onChange={setMode} label="Where this goes" />
         <span className="composer__hint">{blocked ? sendBlocked : m === 'send' ? 'Enter to send' : 'Enter to add'}</span>
         <button className="send" type="submit" aria-label={m === 'send' ? 'Send to ChatGPT' : 'Add to branch'} disabled={!text.trim() || blocked}>
           <Icon name="up" />
