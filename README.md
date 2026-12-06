@@ -1,91 +1,229 @@
-# BranchOff
+<div align="center">
 
-Git-like branching for ChatGPT conversations (Chrome, Manifest V3). Status: M1 foundation; no branching features yet.
+<img src="docs/images/banner.png" alt="BranchOff: Git-like branching for ChatGPT conversations" width="100%">
 
-## Develop
+<br>
 
-```
+![Chrome Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-black?logo=googlechrome&logoColor=white)
+![React 19](https://img.shields.io/badge/React-19-black?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-black?logo=typescript&logoColor=white)
+![Vite 6](https://img.shields.io/badge/Vite-6-black?logo=vite&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-optional-black?logo=supabase&logoColor=white)
+![Vitest](https://img.shields.io/badge/tests-Vitest-black?logo=vitest&logoColor=white)
+![MIT License](https://img.shields.io/badge/license-MIT-black)
+
+</div>
+
+## Overview
+
+**BranchOff** is a Chrome extension that adds Git-style branching to ChatGPT conversations. Long chats tend to wander: you want to explore a side question, try a different approach, or follow a tangent, but doing it in the same thread derails the original. BranchOff lets you select text in a ChatGPT message, branch off from exactly that point, and keep working in a separate thread. The original conversation is never altered.
+
+Branches are organised in a side panel as a tree, so you can see where each one started, continue it, nest further branches inside it, archive it, or merge useful messages back.
+
+<p align="center"><img src="docs/images/main-panel.png" alt="BranchOff side panel showing a branch tree and a branch conversation" width="900"></p>
+
+## Features
+
+Everything in this list is implemented in the code. Items marked *not verified* are covered by unit tests with a mocked `chrome` API but have not been exercised in a real browser session.
+
+**Branching**
+- Select text in a ChatGPT message and click the floating **Branch off** button (content script, `src/content/pill.ts`), or start a branch manually from the side panel.
+- Name a branch, add an optional description and the selected text it starts from.
+- **Nested branches**: branch from a branch ("Branch from here").
+- Branches show as a Git-style graph with status markers: active, merged, archived.
+- Rename, archive and restore branches. Each branch records where it started.
+- **Merge**: pick messages from a branch and insert them into the original conversation's message box. BranchOff never submits the message for you.
+
+**ChatGPT side chats** (optional per branch)
+- A branch can run as a real ChatGPT conversation in a background tab, using your own ChatGPT login and ChatGPT's own page. No API key and no undocumented endpoints are used. Messages typed in BranchOff are confirmed against the page before they count as sent, and replies are captured once ChatGPT finishes them.
+- Each branch gets its own brand-new conversation, so branches never share context by accident.
+- **Branch deletion** stays safe: BranchOff never clicks ChatGPT's Delete. You delete the conversation in ChatGPT, BranchOff verifies it is gone, and only then removes its local copy. See [docs/SIDE-CHATS.md](docs/SIDE-CHATS.md) for the full flow, failure handling and honest limitations.
+- Live ChatGPT behaviour depends on ChatGPT's page markup and was checked against a synthetic page, not live ChatGPT in an automated run (*not verified* end to end).
+
+**Accounts** (optional, needs your own Supabase project)
+- Email and password registration and sign-in, with email verification and password reset by code.
+- **Google** and **GitHub** sign-in (OAuth with PKCE through `chrome.identity.launchWebAuthFlow`).
+- Profile (display name), sign out, and account deletion (server-side function, cascades to all your rows).
+- A privacy setting for what may sync. **Cloud sync of branches is not built yet**, so today signing in manages your account only. See [Roadmap](#roadmap).
+- Without a configured project the extension works fully local and the Account screen says so.
+- Real Google and GitHub sign-in against a live project is *not verified* by the automated tests (the flow is unit-tested with mocks).
+
+**Interface**
+- Chrome **side panel** UI built with React.
+- **Themes**: System default, Light, Dark and Monochrome (flat black and white), applied before first paint and remembered.
+- **Settings** with a horizontally scrollable segmented tab bar (Profile, Account, Appearance, General, Privacy), sliding indicators, density (comfortable or compact) and a reduce-motion option.
+- Glass-inspired surfaces and edge-fading ("liquid") scrolling.
+- **General → Enable Side Panel on Other Websites** (default on). Off limits the panel to ChatGPT tabs, using `chrome.sidePanel.setOptions`. The panel show/hide behaviour is *not verified* in a real browser; the API calls are unit-tested with a mocked `chrome`.
+
+## Screenshots
+
+All screenshots are of the real built side panel, captured headlessly from the production build. Because a normal web page has no Chrome extension APIs, the capture harness supplies a mocked `chrome.storage` seeded with **sample branches and a sample account ("Ada Lovelace")**. The UI is real; the data is demo data.
+
+| Branch creation | Branch management |
+|---|---|
+| <img src="docs/images/branch-creation.png" alt="New branch form" width="380"> | <img src="docs/images/branch-management.png" alt="Branch actions menu" width="380"> |
+
+| Sign in | Account |
+|---|---|
+| <img src="docs/images/login.png" alt="Sign in with Google, GitHub or email" width="380"> | <img src="docs/images/account.png" alt="Signed-in profile" width="380"> |
+
+| Settings |
+|---|
+| <img src="docs/images/settings.png" alt="Settings tabs" width="380"> |
+
+**Themes**
+
+| Light | Dark | Monochrome |
+|---|---|---|
+| <img src="docs/images/theme-light.png" alt="Light theme" width="290"> | <img src="docs/images/theme-dark.png" alt="Dark theme" width="290"> | <img src="docs/images/theme-monochrome.png" alt="Monochrome theme" width="290"> |
+
+## Installation
+
+Requirements: Node.js 18 or newer (required by Vite 6), npm, and Google Chrome 116 or newer (the manifest's `minimum_chrome_version`).
+
+```powershell
+git clone https://github.com/maxmonice/BranchOff.git
+cd BranchOff
 npm install
-npm test        # unit tests
-npm run build   # typecheck + build to dist/
+npm run build
 ```
 
-## Load in Chrome
+`npm run build` type-checks, builds the side panel and service worker, then builds the content script, into `dist/`.
 
-1. Run `npm run build`.
-2. Open `chrome://extensions`, enable Developer mode.
-3. Load unpacked, choose the `dist/` folder.
-4. Click the BranchOff toolbar icon to open the side panel.
+Load it in Chrome:
 
-## Permissions
+1. Open `chrome://extensions/`.
+2. Turn on **Developer mode** (top right).
+3. Click **Load unpacked** and choose the `dist/` folder.
+4. Open a conversation on [chatgpt.com](https://chatgpt.com) and click the BranchOff toolbar icon to open the side panel.
 
-`storage` (local branch data), `sidePanel`, and host access to `https://chatgpt.com/*` only. Nothing is sent to external services.
+**After changing code:** run `npm run build` again, click the reload icon on the BranchOff card at `chrome://extensions/`, then refresh any open ChatGPT tab so the new content script loads.
 
-## Storage
+Other scripts: `npm test` (Vitest) and `npm run typecheck`.
 
-Data lives in `chrome.storage.local` under one versioned key. Migrations are in `src/storage/schema.ts`; data from a newer version is refused rather than overwritten.
+### Enabling accounts (optional)
 
-## ChatGPT side chats (background sessions)
+Cloud accounts need a Supabase project. Without one, skip this section: BranchOff runs locally and nothing is sent anywhere.
 
-A branch can run as a **real ChatGPT conversation in a background tab** (no API key, no private endpoints; it uses your existing ChatGPT login and ChatGPT's own page):
+1. Copy `.env.example` to `.env.local` and fill in two values:
 
-1. **Create and send.** In the new-branch form you see the exact starter message. Pressing *Create and send* opens an inactive chatgpt.com tab (it does not take focus) and sends that message through ChatGPT's own message box. Nothing is sent without that confirmation.
-2. **Chat from BranchOff.** The composer's *ChatGPT* mode sends your message to that branch's own tab only. Your message is saved locally first and shows *Sending…*, then it is confirmed once the page really shows it. The reply streams as a live indicator and is stored only after ChatGPT finishes it.
-3. **No duplicates.** Messages are matched by role and text, so reloads, retries and re-syncs never add a message twice (`src/services/chat.ts`).
-4. **Merging** inserts selected messages into the original conversation's message box. It is never submitted for you.
+   ```
+   VITE_SUPABASE_URL=https://YOUR-PROJECT-REF.supabase.co
+   VITE_SUPABASE_ANON_KEY=YOUR-ANON-PUBLIC-KEY
+   ```
 
-Per branch, BranchOff remembers the conversation URL and id (in `chrome.storage.local`). Tab ids are only a cache: after a browser restart or a closed tab it reopens the stored URL in the background when you send or press *Reconnect*.
+   Use only the project URL (origin) and the **anon / publishable** key from Supabase, Settings, API. `.env.local` is git-ignored.
+2. Rebuild with `npm run build`. When a project is configured, the build adds the `identity` permission and that single Supabase host to `dist/manifest.json`.
 
-### One branch, one conversation, hidden context
+## Supabase configuration
 
-- Every new branch gets its **own brand-new ChatGPT conversation** in a new background tab; a tab or conversation is never reused for another branch. Before sending, the page is checked: no messages on it, a signed-in page, an empty message box. (BranchOff can see that you are signed in, not which account.)
-- Branch form: **Name**, **Description**, **Selected text**, **Message**. BranchOff shows only your message. The context (selected text, surrounding messages, description) is stored as the branch's `hiddenContext` and submitted to ChatGPT together with your message in one submission, with both checked in the message box first. It appears in the real ChatGPT conversation, never in BranchOff's history.
-- Later messages in a branch go to that same conversation. Messages you type directly in a branch's ChatGPT conversation are captured into that branch; no branch is created.
+1. **Create a project** at [supabase.com](https://supabase.com).
+2. **Run the migration.** In the SQL editor, run [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql). It creates `profiles`, `branches` and `messages` with row level security, a new-user profile trigger and the `delete_my_account()` function.
+3. **Environment variables.** Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` as above.
+4. **Email authentication.** Enable the Email provider under Authentication, Providers. BranchOff verifies sign-up and password reset with an emailed code, so add `{{ .Token }}` to the *Confirm signup* and *Reset password* email templates (Authentication, Email Templates).
+5. **Redirect URL.** Open BranchOff, go to Settings, Profile and expand *Google or GitHub not returning here?* on the sign-in form (without a configured project, the "Cloud accounts are off" screen shows it too). It shows the exact address, which has the form `https://<extension-id>.chromiumapp.org/`. Add it under Authentication, URL Configuration, **Redirect URLs**. A load-unpacked extension's id depends on its folder path, so re-add the address if the id changes.
+6. **Google.** Create an OAuth client in Google Cloud Console (type *Web application*), set its authorised redirect URI to your Supabase callback `https://YOUR-PROJECT-REF.supabase.co/auth/v1/callback`, then enable Google in Supabase and paste the client id and secret **into the Supabase dashboard only**.
+7. **GitHub.** Create an OAuth App in GitHub (Settings, Developer settings) with the same Supabase callback URL, then enable GitHub in Supabase and paste its client id and secret into the dashboard only.
 
-### Deleting a branch
+**Security notes**
+- Never put the service-role key or any OAuth client secret in this repository, `.env.local` or the extension. The build only reads the two `VITE_` values above, and the anon key is designed to be public.
+- Isolation is enforced by the database: every table has row level security with `user_id = auth.uid()` policies.
+- If a sign-in fails with Chrome's "Authorization page could not be loaded", the cause is almost always a missing Redirect URL (step 5) or a provider callback mismatch (steps 6 and 7). The app shows Supabase's own error text where it can.
 
-BranchOff never clicks ChatGPT's Delete for you. You do that, and BranchOff checks:
+## Tech stack
 
-1. Delete asks for confirmation. Nested branches go with their parent, each with its own conversation; siblings and the original conversation are never touched.
-2. BranchOff opens that branch's conversation in ChatGPT and shows a guide: click the ⋯ by the chat title, Delete, confirm, then press **I've deleted it**.
-3. BranchOff reopens the stored conversation URL. If ChatGPT redirects away from it, the conversation is treated as gone. If it still opens, you are told so and nothing is removed. A redirect is strong evidence, not proof (a different account looks the same), and a closed tab is never treated as a deletion.
-4. Only when every conversation is confirmed gone are the tab and local data removed. **Cancel** removes nothing; **Remove from BranchOff only** drops BranchOff's copy without checking and leaves any ChatGPT conversation in your history.
+Taken from `package.json`, the manifest and the build config.
 
-Automatic clicking of ChatGPT's menus was tried and removed: ChatGPT's menus did not open reliably from an extension, and a wrong click could hit another chat.
+| Area | Technology |
+|---|---|
+| Language | TypeScript 5 (strict mode) |
+| UI | React 19 (side panel) |
+| Build | Vite 6, `@vitejs/plugin-react`; a second Vite build for the content script |
+| Extension | Chrome Manifest V3: side panel API, service worker, content script, `chrome.storage.local`, `chrome.identity`, `chrome.tabs` |
+| Styling | Plain CSS with design tokens (`src/styles/`); no CSS framework |
+| State | React hooks and context (`useBranches`, `useSettings`, `useAuth`); no state library |
+| Auth and cloud | `@supabase/supabase-js` 2 (Supabase Auth and Postgres, optional) |
+| Local storage | `chrome.storage.local`, one versioned key with migrations |
+| Testing | Vitest |
 
-### Failure handling
+## Architecture
 
-- A send that is not confirmed becomes **Not sent** with *Retry*. Retry first reads the page; if the message arrived after all it is marked delivered and **not** sent again. Nothing is ever resent automatically.
-- A tab closed or a browser restart marks unconfirmed sends as failed and flags an interrupted reply. Captured history is kept.
-- If ChatGPT shows a login or verification page, the branch shows *Needs attention* with **Show ChatGPT tab**, the only action that brings the tab forward.
+```mermaid
+flowchart LR
+  subgraph Chrome
+    CS["Content script<br/>(chatgpt.com)"]
+    BG["Service worker<br/>(background)"]
+    SP["Side panel<br/>(React)"]
+    ST[("chrome.storage.local")]
+  end
+  GPT["ChatGPT page"]
+  SB[("Supabase<br/>Auth + Postgres + RLS")]
 
-### Limitations (honest list)
+  CS <-->|"selection, sync"| GPT
+  CS -->|messages| BG
+  SP <-->|messages| BG
+  BG <--> ST
+  SP <--> ST
+  SP -->|"auth (optional)"| SB
+```
 
-- Chrome may throttle, freeze or discard hidden tabs (for example with Memory Saver). BranchOff keeps a Web Lock in the tab and detects the end of a reply from page changes rather than timers, but this is not guaranteed; if a tab is discarded it is reloaded on the next send.
-- Sending and reply detection depend on ChatGPT's page markup (message box, send button, stop button), which can change. If it does, you get a clear error and your history is safe.
-- Replies arriving while the browser or the tab is closed are picked up when the conversation is reopened.
-- The side chat only knows the starter message, not the whole parent conversation.
-- ChatGPT's own UI selectors were checked against a synthetic page, not against live ChatGPT in an automated run.
+```
+src/
+  background/   service worker: side panel gating, branch bindings, side-chat tabs
+  content/      runs on chatgpt.com: selection pill, composer access, conversation sync
+  sidepanel/    React app: pages, components, hooks, account and settings screens
+  services/     branch logic, merge, deletion, outbox, chat de-duplication
+  storage/      versioned local store, schema migrations
+  auth/         Supabase client, provider registry, sign-in service, consent prefs
+  settings/     theme and preference store
+  styles/       tokens, layout, components, settings, brand layer
+supabase/migrations/   database schema and RLS policies
+docs/                  design notes and images
+```
 
-## Accounts (optional, needs a Supabase project)
+- **Branches** live in `chrome.storage.local` as the source of truth. All writes go through one function under a Web Lock, and the schema is versioned; data from a newer version is refused rather than overwritten.
+- **Side panel and ChatGPT.** The content script, which only runs on `https://chatgpt.com/*`, reads selections and the page, and talks to the service worker by messages. The side panel never touches the ChatGPT page directly. Inserting text (merge) goes through the content script and only fills the message box.
+- **Authentication.** `signInWithOAuth` produces the provider URL with a PKCE challenge, `chrome.identity.launchWebAuthFlow` runs the provider flow, and the returned code is exchanged for a session. The session is kept in `chrome.storage.local`, not page storage.
+- **Database.** `profiles`, `branches` and `messages` exist with RLS. At present the client reads and writes only the profile (display name) and calls `delete_my_account()`; branch and message tables are in place for the planned sync.
 
-Without configuration BranchOff is local-only, exactly as before. To enable accounts, see `docs/ACCOUNTS-ARCHITECTURE.md`:
+More design detail: [docs/ACCOUNTS-ARCHITECTURE.md](docs/ACCOUNTS-ARCHITECTURE.md) (an early proposal; where it differs from the code, the code and this README are current).
 
-1. Create a Supabase project and run `supabase/migrations/0001_init.sql` (tables with row-level security).
-2. Copy `.env.example` to `.env.local` and set the project URL and **anon** key. Never the service-role key; never OAuth secrets.
-3. In Supabase enable Email, Google and GitHub; paste the providers' client secrets only into the Supabase dashboard. Add the redirect URL shown under *Account* in the side panel to Authentication, URL Configuration. For password reset and email verification by code, include `{{ .Token }}` in the email templates.
-4. `npm run build`. The build then adds the `identity` permission and that one Supabase host to the manifest.
+## Privacy and security
 
-Cloud sync and local-branch import are not built yet; for now signing in only manages the account and records your sync consent.
+- **Local by default.** Branches, messages and settings stay in `chrome.storage.local` on your device. With no Supabase project configured nothing is sent to any service, and the only host permission is `https://chatgpt.com/*`.
+- **With accounts on.** The build adds the `identity` permission and one Supabase host. Sign-in sends credentials or the provider code to Supabase. Your display name is stored in the `profiles` table. **Branches and messages are not uploaded by the current version**, whatever the sync preference says, because sync is not implemented.
+- **Sync preference.** Settings, Privacy lets you choose This device only (default), Branches only, or Branches and messages. It is stored on the device and records your consent for the future sync feature.
+- **Credentials.** Only the project URL and the public anon key are in the build. Service-role keys and OAuth client secrets are never used by the extension and must stay in the Supabase dashboard.
+- **Row level security.** Every table enables RLS with `user_id = auth.uid()` policies, and `user_id` defaults from the database session, so a client cannot write rows as someone else.
+- **ChatGPT.** BranchOff uses your existing ChatGPT login through ChatGPT's own page, never sees your password, and does not call private ChatGPT APIs. It never auto-submits into your original conversation.
 
-## Settings and themes
+## Roadmap
 
-Open **Settings** from the gear (or your account card) at the bottom of the branch list. Tabs: Profile, Account, Appearance, General, Privacy.
+**Done**
+- Branching from selected text, nested branches, archive and merge flow
+- ChatGPT side chats with confirmed delivery, de-duplication and verified deletion
+- Side panel UI, four themes, settings, side-panel scope toggle
+- Email, Google and GitHub authentication, profile, account deletion
+- Supabase schema with RLS
 
-- **Themes:** System default, Light, Dark, Monochrome (flat black and white). Saved in `chrome.storage.local` (`branchoff:settings`) and applied before first paint.
-- **General → Enable Side Panel on Other Websites** (default ON). ON: the panel is available everywhere, as before. OFF: only on ChatGPT tabs; the panel closes when you switch to another website or tab and the toolbar button does nothing there. Implemented in `src/background/panel.ts` with `chrome.sidePanel.setOptions` (global default plus per-tab `enabled`), re-applied on toggle, tab switch, navigation, browser start and install. No content script or extra permission is involved.
-- Not verified in real Chrome: the show/hide behaviour of the side panel itself (the API calls are unit-tested with a mocked `chrome`).
+**In development / not built yet**
+- Cloud sync of branches and messages (schema ready, sync engine not written)
+- Importing existing local branches into an account on first sign-in
 
-## Brand and design system
+**Planned ideas** (no commitments)
+- Real-browser end-to-end tests for the side panel and ChatGPT flows
+- More sign-in providers (the provider list is a single registry in `src/auth/providers.ts`)
 
-The mark is the original monochrome fork (`Mark`/`Logo` in `src/sidepanel/components/Icon.tsx`). The wordmark is live text ("Branch" light, "Off" bold). Styling lives in `src/styles/brand.css` (loaded last) on top of the tokens in `tokens.css`; the branch list is a git-style graph (`BranchTree.tsx`) and all empty states use `EmptyState.tsx`.
+## Contributing
+
+1. Fork the repository and create a branch for your change.
+2. `npm install`, then `npm run build` and `npm test`. Both must pass; `npm run typecheck` is part of the build.
+3. Keep changes focused, add or update Vitest tests for new logic, and keep the UI working in all four themes.
+4. Never commit `.env.local` or any secret.
+5. Open a pull request describing what changed, why, and how you tested it. Mention anything you could only test with mocks.
+
+Issues and ideas are welcome.
+
+## License
+
+Released under the [MIT License](LICENSE).
