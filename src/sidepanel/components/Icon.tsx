@@ -23,12 +23,24 @@ const PATHS = {
 
 export type IconName = keyof typeof PATHS;
 
-/** The BranchOff mark, drawn from the supplied logo geometry. Inherits the text colour. */
-export function Mark() {
+/**
+ * The BranchOff mark (the original monochrome fork). Inherits the text colour; `draw` animates the paths in.
+ */
+export function Mark({ size = 30, draw = false }: { size?: number; draw?: boolean }) {
   return (
-    <svg className="mark" viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M12 21V14M6.5 3V8.5A5.5 5.5 0 0 0 17.5 8.5V3" />
+    <svg className={`mark${draw ? ' mark--draw' : ''}`} viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+      <path pathLength="1" d="M12 21V14M6.5 3V8.5A5.5 5.5 0 0 0 17.5 8.5V3" />
     </svg>
+  );
+}
+
+/** Mark + wordmark. The wordmark is live text (theme-aware): "Branch" in light, "Off" in bold. */
+export function Logo({ size = 22 }: { size?: number }) {
+  return (
+    <span className="logo">
+      <Mark size={size} />
+      <span className="wordmark"><b>Branch</b>Off</span>
+    </span>
   );
 }
 

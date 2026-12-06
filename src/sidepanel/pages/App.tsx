@@ -5,7 +5,8 @@ import { insertIntoChat } from '../../services/composerBridge';
 import { ask } from '../../services/background';
 import { composeSeed } from '../../services/seed';
 import { BranchView } from '../components/BranchView';
-import { Icon, Mark } from '../components/Icon';
+import { EmptyState } from '../components/EmptyState';
+import { Icon } from '../components/Icon';
 import { NewBranchForm } from '../components/NewBranchForm';
 import { Sidebar } from '../components/Sidebar';
 import { Splash, type Stage } from '../components/Splash';
@@ -137,11 +138,9 @@ export function App() {
         )}
 
         {state && screen.kind === 'home' && (
-          <div className="empty">
-            <Mark />
-            <strong>Pick a branch, or start one</strong>
-            Select text in a ChatGPT message and choose “Branch off”.
-          </div>
+          <EmptyState title="Pick a branch, or start one">
+            Select text in a ChatGPT message and choose “Branch off”. Each branch keeps its own thread, linked back to where it began.
+          </EmptyState>
         )}
 
         {state && screen.kind === 'new' && targetConversation && (
@@ -159,10 +158,7 @@ export function App() {
         )}
 
         {state && screen.kind === 'detail' && !open && (
-          <div className="empty">
-            <strong>That branch no longer exists</strong>
-            <button className="btn" onClick={() => go({ kind: 'home' })}>Back to branches</button>
-          </div>
+          <EmptyState title="That branch no longer exists" action={<button className="btn" onClick={() => go({ kind: 'home' })}>Back to branches</button>} />
         )}
 
         {state && open && (

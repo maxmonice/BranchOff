@@ -1,3 +1,4 @@
+import { Mark } from './Icon';
 /** What the app is actually doing at startup. Only stages the app really reaches are shown. */
 export type Stage = 'starting' | 'auth' | 'restoring' | 'local' | 'syncing' | 'sessions' | 'ready' | 'error';
 
@@ -29,9 +30,7 @@ export function Splash({ stage, message, onRetry, leaving }: Props) {
   return (
     <div className="splash" data-stage={stage} data-leaving={leaving || undefined} role="status" aria-live="polite" aria-busy={stage !== 'error'}>
       <div className="splash__mark">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M12 21V14M6.5 3V8.5A5.5 5.5 0 0 0 17.5 8.5V3" />
-        </svg>
+        <Mark size={44} />
       </div>
       <span className="splash__name">BranchOff</span>
       {stage === 'error' ? (

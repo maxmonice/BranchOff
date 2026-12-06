@@ -5,6 +5,7 @@ import '../styles/layout.css';
 import '../styles/components.css';
 import '../styles/splash.css';
 import '../styles/settings.css';
+import '../styles/brand.css';
 import { App } from './pages/App';
 import { SettingsProvider } from './hooks/useSettings';
 

@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { deliveryOf } from '../../services/chat';
 import type { Branch } from '../../types/domain';
-import { Icon, Mark } from './Icon';
+import { EmptyState } from './EmptyState';
+import { Icon } from './Icon';
 
 interface Props {
   branch: Branch;
@@ -41,11 +42,7 @@ export function Thread({ branch, selected, onToggle, onToggleAll, top, onRetry }
       )}
 
       {messages.length === 0 ? (
-        <div className="empty">
-          <Mark />
-          <strong>Nothing here yet</strong>
-          Add a note below to start this branch’s own history.
-        </div>
+        <EmptyState compact title="Nothing here yet">Add a note below to start this branch’s own history.</EmptyState>
       ) : (
         <ol className="thread" aria-label="Messages">
           {messages.map((m) => (

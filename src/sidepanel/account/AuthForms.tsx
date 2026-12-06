@@ -77,7 +77,7 @@ export function AuthForms({ notice, embedded, onDone, onCancel }: Props) {
   return (
     <div className={embedded ? 'auth auth--embedded' : 'auth'}>
       <form className="auth__card glass" onSubmit={submit} noValidate>
-        <div className="auth__brand"><Mark /></div>
+        <div className="auth__brand"><Mark size={28} /></div>
         <h2>{heading}</h2>
         {view === 'login' && <p className="auth__sub">Sign in to keep your branches with you.</p>}
         {view === 'signup' && <p className="auth__sub">Your branches stay on this device unless you choose to sync.</p>}

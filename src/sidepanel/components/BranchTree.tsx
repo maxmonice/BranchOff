@@ -1,5 +1,4 @@
 import type { TreeNode } from '../../services/branches';
-import { Icon } from './Icon';
 
 interface Props {
   nodes: TreeNode[];
@@ -10,7 +9,7 @@ interface Props {
 
 export function BranchTree({ nodes, selectedId, onOpen, nested = false }: Props) {
   return (
-    <ul className="tree" role={nested ? 'group' : 'tree'} aria-label={nested ? undefined : 'Branches'}>
+    <ul className={nested ? 'tree' : 'tree tree--root'} role={nested ? 'group' : 'tree'} aria-label={nested ? undefined : 'Branches'}>
       {nodes.map(({ branch, children }) => (
         <li key={branch.id} role="treeitem" aria-expanded={children.length ? true : undefined} aria-selected={branch.id === selectedId}>
           <button
@@ -19,9 +18,15 @@ export function BranchTree({ nodes, selectedId, onOpen, nested = false }: Props)
             aria-current={branch.id === selectedId}
             onClick={() => onOpen(branch.id)}
           >
-            <Icon name="branch" />
-            <span className="row__name">{branch.name}</span>
-            <span className="row__meta">{branch.messages.length} · {ago(branch.updatedAt)}</span>
+            <span className="node" data-status={branch.status} aria-hidden="true" />
+            <span className="row__body">
+              <span className="row__name">{branch.name}</span>
+              <span className="row__meta">
+                {branch.messages.length} msg · {ago(branch.updatedAt)}
+                {branch.status !== 'active' && <> · {branch.status}</>}
+                {branch.chat && <span className="tag" data-live={branch.chat.connection === 'connected' || undefined}>GPT</span>}
+              </span>
+            </span>
           </button>
           {children.length > 0 && <BranchTree nodes={children} selectedId={selectedId} onOpen={onOpen} nested />}
         </li>

@@ -85,3 +85,7 @@ Open **Settings** from the gear (or your account card) at the bottom of the bran
 - **Themes:** System default, Light, Dark, Monochrome (flat black and white). Saved in `chrome.storage.local` (`branchoff:settings`) and applied before first paint.
 - **General → Enable Side Panel on Other Websites** (default ON). ON: the panel is available everywhere, as before. OFF: only on ChatGPT tabs; the panel closes when you switch to another website or tab and the toolbar button does nothing there. Implemented in `src/background/panel.ts` with `chrome.sidePanel.setOptions` (global default plus per-tab `enabled`), re-applied on toggle, tab switch, navigation, browser start and install. No content script or extra permission is involved.
 - Not verified in real Chrome: the show/hide behaviour of the side panel itself (the API calls are unit-tested with a mocked `chrome`).
+
+## Brand and design system
+
+The mark is the original monochrome fork (`Mark`/`Logo` in `src/sidepanel/components/Icon.tsx`). The wordmark is live text ("Branch" light, "Off" bold). Styling lives in `src/styles/brand.css` (loaded last) on top of the tokens in `tokens.css`; the branch list is a git-style graph (`BranchTree.tsx`) and all empty states use `EmptyState.tsx`.

@@ -1,8 +1,6 @@
-import wordmarkInk from '../../assets/wordmark-ink.svg';
-import wordmarkWhite from '../../assets/wordmark-white.svg';
 import type { TreeNode } from '../../services/branches';
 import { BranchTree } from './BranchTree';
-import { Icon } from './Icon';
+import { Icon, Logo } from './Icon';
 
 interface Props {
   tree: TreeNode[];
@@ -16,36 +14,33 @@ interface Props {
   account: { label: string; hint: string; initial: string; avatar: string | null; onClick: () => void; onSettings: () => void };
 }
 
+const count = (nodes: TreeNode[]): number => nodes.reduce((n, t) => n + 1 + count(t.children), 0);
+
 export function Sidebar({ tree, selectedId, inConversation, onNew, onOpen, onClose, account }: Props) {
+  const total = count(tree);
   return (
     <nav className="sidebar glass" aria-label="Branches">
       <div className="brand">
-        <h1>
-          <img className="wm--ink" src={wordmarkInk} alt="BranchOff" />
-          <img className="wm--white" src={wordmarkWhite} alt="" />
-        </h1>
+        <h1><Logo /></h1>
         <button className="icon-btn sidebar__close" aria-label="Close branch list" onClick={onClose}><Icon name="close" /></button>
       </div>
 
       <div className="side-actions">
-        <button className="btn btn--wide" disabled={!inConversation} onClick={onNew} title={inConversation ? undefined : 'Open a ChatGPT conversation first'}>
+        <button className="btn btn--accent btn--block" disabled={!inConversation} onClick={onNew} title={inConversation ? undefined : 'Open a ChatGPT conversation first'}>
           <Icon name="plus" /> New branch
         </button>
       </div>
 
       <div className="sidebar__scroll liquid">
-        <p className="side-label">Conversation</p>
-        <div className="mainref">
-          <Icon name="main" />
-          <span>
-            <strong>main</strong>
-            <small>{inConversation ? 'This ChatGPT conversation' : 'Open a ChatGPT conversation to branch'}</small>
-          </span>
+        <div className="trunk" data-live={inConversation || undefined}>
+          <span className="trunk__node" aria-hidden="true" />
+          <strong>main</strong>
+          <small>{inConversation ? 'this conversation' : 'no conversation open'}</small>
         </div>
 
-        <p className="side-label">Branches</p>
+        <p className="eyebrow side-label">Branches{total > 0 && <span className="side-count">{total}</span>}</p>
         {tree.length === 0 ? (
-          <p className="side-empty">No branches yet. Select text in ChatGPT and choose “Branch off”.</p>
+          <p className="side-empty">No branches yet. Select text in a ChatGPT message and choose “Branch off”.</p>
         ) : (
           <BranchTree nodes={tree} selectedId={selectedId} onOpen={onOpen} />
         )}
