@@ -1,28 +1,29 @@
 import type { TreeNode } from '../../services/branches';
+import { Icon } from './Icon';
 
 interface Props {
   nodes: TreeNode[];
+  selectedId: string | null;
   onOpen: (id: string) => void;
-  depth?: number;
+  nested?: boolean;
 }
 
-export function BranchTree({ nodes, onOpen, depth = 0 }: Props) {
+export function BranchTree({ nodes, selectedId, onOpen, nested = false }: Props) {
   return (
-    <ul className="tree" role={depth === 0 ? 'tree' : 'group'}>
+    <ul className="tree" role={nested ? 'group' : 'tree'} aria-label={nested ? undefined : 'Branches'}>
       {nodes.map(({ branch, children }) => (
-        <li key={branch.id} role="treeitem" aria-expanded={children.length ? true : undefined}>
+        <li key={branch.id} role="treeitem" aria-expanded={children.length ? true : undefined} aria-selected={branch.id === selectedId}>
           <button
             className="row"
-            style={{ paddingLeft: 12 + depth * 16 }}
             data-status={branch.status}
+            aria-current={branch.id === selectedId}
             onClick={() => onOpen(branch.id)}
           >
-            <span className="dot" aria-hidden />
+            <Icon name="branch" />
             <span className="row__name">{branch.name}</span>
-            {branch.status === 'archived' && <span className="tag">Archived</span>}
-            <span className="row__meta">{branch.messages.length} msg · {ago(branch.updatedAt)}</span>
+            <span className="row__meta">{branch.messages.length} · {ago(branch.updatedAt)}</span>
           </button>
-          {children.length > 0 && <BranchTree nodes={children} onOpen={onOpen} depth={depth + 1} />}
+          {children.length > 0 && <BranchTree nodes={children} selectedId={selectedId} onOpen={onOpen} nested />}
         </li>
       ))}
     </ul>

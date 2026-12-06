@@ -10,7 +10,10 @@ const read = (el: HTMLElement) => ('value' in el ? (el as HTMLTextAreaElement).v
  */
 export function insertIntoComposer(text: string): Reply {
   const el = findComposer();
-  if (!el) return { ok: false, error: 'Could not find the ChatGPT message box. Is the conversation open?' };
+  if (!el) {
+    const n = document.querySelectorAll('[contenteditable="true"], textarea').length;
+    return { ok: false, error: `Could not find the ChatGPT message box (${n} editable elements on the page).` };
+  }
   el.focus();
 
   if (el instanceof HTMLTextAreaElement) {

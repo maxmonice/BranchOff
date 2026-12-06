@@ -1,6 +1,6 @@
 import type { Branch } from '../types/domain';
 
-export const CURRENT_VERSION = 1;
+export const CURRENT_VERSION = 2;
 
 export interface StoredState {
   version: number;
@@ -15,6 +15,13 @@ const migrations: Array<(data: Record<string, unknown>) => Record<string, unknow
   (data) => {
     const list = Array.isArray(data.branches) ? (data.branches as Branch[]) : [];
     return { ...data, branches: Object.fromEntries(list.map((b) => [b.id, b])) };
+  },
+  // v1 -> v2: branches gain `chat` (ChatGPT side-chat link); existing ones are notes-only.
+  (data) => {
+    const branches = Object.fromEntries(
+      Object.entries((data.branches ?? {}) as Record<string, Branch>).map(([id, b]) => [id, { ...b, chat: b.chat ?? null }]),
+    );
+    return { ...data, branches };
   },
 ];
 

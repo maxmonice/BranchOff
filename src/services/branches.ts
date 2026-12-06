@@ -31,6 +31,7 @@ export interface CreateInput {
   name: string;
   anchor: Anchor;
   parentBranchId: string | null;
+  description?: string;
 }
 
 export function createBranch(state: StoredState, input: CreateInput): StoredState {
@@ -47,6 +48,8 @@ export function createBranch(state: StoredState, input: CreateInput): StoredStat
     source: 'local',
     status: 'active',
     messages: [],
+    chat: null,
+    ...(input.description?.trim() ? { description: input.description.trim().slice(0, 300) } : {}),
     createdAt: input.now,
     updatedAt: input.now,
   });

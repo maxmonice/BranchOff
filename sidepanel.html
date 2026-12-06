@@ -3,10 +3,23 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="/icons/icon32.png" />
     <title>BranchOff</title>
+    <script src="/theme-boot.js"></script>
+    <style>html,body{margin:0;background:#0b0b0d}html[data-theme=light],html[data-theme=light] body{background:#e4e4e8}html[data-theme=mono],html[data-theme=mono] body{background:#000}</style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- First paint = the startup screen (same classes as Splash.tsx); React replaces it on render. -->
+      <div class="splash" data-stage="starting" role="status" aria-busy="true">
+        <div class="splash__mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V14M6.5 3V8.5A5.5 5.5 0 0 0 17.5 8.5V3" /></svg>
+        </div>
+        <span class="splash__name">BranchOff</span>
+        <span class="splash__ring" aria-hidden="true"></span>
+        <p class="splash__status"></p>
+      </div>
+    </div>
     <script type="module" src="/src/sidepanel/main.tsx"></script>
   </body>
 </html>

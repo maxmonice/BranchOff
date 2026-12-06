@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { conversationUrlOf } from './url';
+import { conversationIdOf, conversationUrlOf } from './url';
 
 describe('conversationUrlOf', () => {
   it('strips query and hash', () => {
@@ -13,5 +13,13 @@ describe('conversationUrlOf', () => {
     expect(conversationUrlOf('https://example.com/c/abc')).toBeNull();
     expect(conversationUrlOf('nonsense')).toBeNull();
     expect(conversationUrlOf(undefined)).toBeNull();
+  });
+});
+
+describe('conversationIdOf', () => {
+  it('returns the id after /c/', () => {
+    expect(conversationIdOf('https://chatgpt.com/c/abc-123?x=1')).toBe('abc-123');
+    expect(conversationIdOf('https://chatgpt.com/g/g-xyz/c/abc')).toBe('abc');
+    expect(conversationIdOf('https://chatgpt.com/')).toBeNull();
   });
 });

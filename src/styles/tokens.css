@@ -1,0 +1,104 @@
+/* Design tokens. data-theme on <html> is dark (default), light or mono; "System default" is resolved to light/dark in JS. */
+:root {
+  color-scheme: dark;
+  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+
+  --r-lg: 20px;
+  --r-md: 14px;
+  --r-sm: 10px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --pad: 10px;
+  --gap: 14px;
+  --ok: var(--ink);
+  --wm-ink: none;
+  --wm-white: block;
+
+  --ink: #f5f5f7;
+  --ink-2: #a8a8b0;
+  --ink-3: #6e6e76;
+
+  /* Glass: a light sheen over a dark tint, so content behind shows through blurred. */
+  --glass: linear-gradient(180deg, rgb(255 255 255 / 0.11), rgb(255 255 255 / 0.03)), rgb(10 10 12 / 0.34);
+  --raised: rgb(255 255 255 / 0.06);
+  --hover: rgb(255 255 255 / 0.09);
+  --active: rgb(255 255 255 / 0.15);
+  --stroke: rgb(255 255 255 / 0.12);
+  --stroke-hi: rgb(255 255 255 / 0.24);
+  --hi: rgb(255 255 255 / 0.2);
+
+  --accent: #ffffff;
+  --accent-ink: #0a0a0c;
+  --accent-soft: rgb(255 255 255 / 0.14);
+  --danger: #ff6b61;
+  --user: rgb(255 255 255 / 0.1);
+
+  --send-fg: #0a0a0c;
+  --pop: rgb(16 16 18 / 0.95);
+  --shadow: 0 1px 1px rgb(0 0 0 / 0.35), 0 18px 44px rgb(0 0 0 / 0.5);
+  --blur: blur(34px) saturate(180%);
+  --backdrop:
+    radial-gradient(70% 45% at 18% -4%, rgb(255 255 255 / 0.16), transparent 62%),
+    radial-gradient(60% 40% at 100% 104%, rgb(255 255 255 / 0.1), transparent 62%), #050506;
+}
+
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --ink: #0a0a0c;
+  --ink-2: #55555c;
+  --ink-3: #7c7c84;
+  --glass: linear-gradient(180deg, rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.38)), rgb(255 255 255 / 0.2);
+  --raised: rgb(0 0 0 / 0.05);
+  --hover: rgb(0 0 0 / 0.07);
+  --active: rgb(0 0 0 / 0.11);
+  --stroke: rgb(0 0 0 / 0.1);
+  --stroke-hi: rgb(255 255 255 / 0.95);
+  --hi: rgb(255 255 255 / 0.95);
+  --accent: #0a0a0c;
+  --accent-ink: #ffffff;
+  --accent-soft: rgb(0 0 0 / 0.1);
+  --danger: #c4332b;
+  --user: rgb(0 0 0 / 0.06);
+  --send-fg: #ffffff;
+  --pop: rgb(252 252 253 / 0.97);
+  --shadow: 0 1px 1px rgb(0 0 0 / 0.06), 0 18px 44px rgb(0 0 0 / 0.14);
+  --wm-ink: block;
+  --wm-white: none;
+  --backdrop:
+    radial-gradient(70% 45% at 18% -4%, rgb(255 255 255 / 0.95), transparent 62%),
+    radial-gradient(60% 40% at 100% 104%, rgb(0 0 0 / 0.08), transparent 62%), #e4e4e8;
+}
+
+/* Monochrome: flat pure black, white text, grayscale surfaces, crisp neutral borders. No blur, no sheen, no hue. */
+:root[data-theme='mono'] {
+  color-scheme: dark;
+  --ink: #ffffff;
+  --ink-2: #c4c4c4;
+  --ink-3: #8f8f8f;
+  --glass: #0a0a0a;
+  --raised: #141414;
+  --hover: #1d1d1d;
+  --active: #2a2a2a;
+  --stroke: #2f2f2f;
+  --stroke-hi: #6a6a6a;
+  --hi: transparent;
+  --accent: #ffffff;
+  --accent-ink: #000000;
+  --accent-soft: rgb(255 255 255 / 0.22);
+  --danger: #ff9a92;
+  --user: #1a1a1a;
+  --send-fg: #000000;
+  --pop: #0a0a0a;
+  --shadow: none;
+  --blur: none;
+  --backdrop: #000000;
+}
+
+/* Interface preferences */
+:root[data-density='compact'] { --pad: 6px; --gap: 9px; }
+:root[data-density='compact'] body { font-size: 12.5px; line-height: 1.42; }
+:root[data-motion='reduced'] *, :root[data-motion='reduced'] *::before, :root[data-motion='reduced'] *::after {
+  transition-duration: 0s !important; animation-duration: 0.01s !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important;
+}
+:root[data-motion='reduced'] .spinner, :root[data-motion='reduced'] .splash__ring { animation: none; }
+.wm--ink { display: var(--wm-ink); } .wm--white { display: var(--wm-white); }

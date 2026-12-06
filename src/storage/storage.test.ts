@@ -24,6 +24,12 @@ describe('migrate', () => {
     expect(Object.keys(out.branches)).toEqual(['a']);
   });
 
+  it('upgrades v1 branches by adding a null chat link and keeping everything else', () => {
+    const out = migrate({ version: 1, branches: { a: { id: 'a', name: 'A', messages: [{ id: 'm', text: 'hi' }] } } });
+    expect(out.version).toBe(CURRENT_VERSION);
+    expect(out.branches.a).toMatchObject({ name: 'A', chat: null, messages: [{ id: 'm', text: 'hi' }] });
+  });
+
   it('leaves current data untouched', () => {
     const state = { version: CURRENT_VERSION, branches: {} };
     expect(migrate(state)).toEqual(state);

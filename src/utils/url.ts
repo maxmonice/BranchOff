@@ -12,3 +12,9 @@ export function conversationUrlOf(url: string | undefined): string | null {
     return null;
   }
 }
+
+/** ChatGPT's conversation id (the segment after /c/), or null. */
+export function conversationIdOf(url: string | undefined): string | null {
+  const key = conversationUrlOf(url);
+  return key ? key.split('/c/')[1] ?? null : null;
+}

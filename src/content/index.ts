@@ -1,8 +1,10 @@
 import type { InsertRequest, Reply } from '../types/messages';
 import { insertIntoComposer } from './composer';
 import { initPill } from './pill';
+import { initSync } from './sync';
 
 initPill();
+initSync();
 
 // Side panel asks us to put text in the composer. Only our own extension may.
 chrome.runtime.onMessage.addListener((msg: Partial<InsertRequest>, sender, sendResponse: (r: Reply) => void) => {

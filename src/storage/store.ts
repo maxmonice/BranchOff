@@ -30,3 +30,19 @@ export async function saveState(state: StoredState, area: StorageArea = chrome.s
     throw new StorageError('Could not save BranchOff data. Your changes were not stored.', e);
   }
 }
+
+/**
+ * Read-modify-write under a cross-context lock. The side panel and the background
+ * worker both write branches; without the lock one could overwrite the other's change.
+ */
+export async function updateState(
+  update: (s: StoredState) => StoredState,
+  area: StorageArea = chrome.storage.local,
+): Promise<StoredState> {
+  const run = async () => {
+    const next = update(await loadState(area));
+    await saveState(next, area);
+    return next;
+  };
+  return typeof navigator !== 'undefined' && navigator.locks ? navigator.locks.request('branchoff-storage', run) : run();
+}
